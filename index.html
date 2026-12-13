@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>localhost.localdomain</title>
+<style>
+:root{color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#000}
+body{font-family:"Courier New",ui-monospace,Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased}
+
+/* ========== 阶段0: 全屏居中 Loading ========== */
+#loadingScreen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #000;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 300;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.1em;
+  transition: opacity 0.6s ease;
+}
+#loadingScreen.off { opacity: 0; pointer-events: none; }
+
+/* ========== 启动 / 登录终端 ========== */
+#boot{
+  position:fixed;inset:0;z-index:100;background:#000;
+  padding:14px 18px calc(18px + env(safe-area-inset-bottom,0px));
+  overflow-y:auto;overflow-x:hidden;
+  font-size:13.5px;line-height:1.5;color:#b9b9b9;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  scrollbar-width:none;
+  transition:opacity 1.05s ease;
+}
+#boot::-webkit-scrollbar{display:none}
+#boot.off{opacity:0;pointer-events:none}
+#log .l{min-height:1.5em}
+#log .ts{color:#5f5f5f}
+#log .issue{color:#d6d6d6}
+#log .prompt{color:#5fd08a}
+#log .user{color:#eaeaea}
+#log .pw{color:#eaeaea}
+#log .dim{color:#6d6d6d}
+#log .success{color:#ff3b30;font-weight:700;letter-spacing:.06em;text-shadow:0 0 14px rgba(255,59,48,.65)}
+#log .dev{color:#79c7ff}
+#log .ctr{color:#b48cff}
+
+/* ========== 圣诞树 ========== */
+#treeWrap{transition:opacity 1.2s ease; pointer-events:none;}
+#treeWrap.off{opacity:0;}
+#treeWrap:not(.off){pointer-events:auto;}
+
+:root{--th:108px;--bg:#03050b;--bar:#070c16;--line:rgba(110,175,255,.12);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#treeWrap *{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{user-select:none;touch-action:none;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;color:#6f8fb5;background:radial-gradient(900px 640px at 50% 46%,rgba(20,70,150,.24),transparent 70%),radial-gradient(900px 620px at 8% -8%,rgba(28,60,120,.15),transparent 70%),var(--bg);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:10}
+.bar{position:fixed;top:0;left:0;right:0;z-index:9;height:calc(42px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 16px 0;display:flex;align-items:center;gap:14px;background:var(--bar);border-bottom:1px solid var(--line);font-size:12px}
+.dots{display:flex;gap:7px}.dots i{width:10px;height:10px;border-radius:50%;background:#2a4a78;opacity:.7}
+.tab{padding:6px 14px;border-radius:6px;background:rgba(24,48,84,.7);color:#bfe0ff}
+.tab+.tab{background:none;color:#4d688a}
+.run{text-transform:uppercase;margin-left:auto;display:flex;align-items:center;gap:8px;letter-spacing:.1em;color:#78a8d8;font-size:11px}
+.run b{width:6px;height:6px;border-radius:50%;background:#63c6ff;box-shadow:0 0 10px #3fa5ff;animation:bl 1.8s ease-in-out infinite}
+@keyframes bl{50%{opacity:.25}}
+.code{position:fixed;inset:calc(42px + env(safe-area-inset-top,0px)) 0 calc(var(--th) + env(safe-area-inset-bottom,0px)) 0;padding:18px 24px 30px;font-size:12.5px;line-height:1.65;white-space:pre;overflow:hidden;color:#33506f;opacity:.85;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 72%,rgba(0,0,0,.45) 92%,transparent 100%),radial-gradient(110% 100% at 50% 46%,rgba(0,0,0,.26),rgba(0,0,0,.8));-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 0%,#000 72%,rgba(0,0,0,.45) 92%,transparent 100%),radial-gradient(110% 100% at 50% 46%,rgba(0,0,0,.26),rgba(0,0,0,.8));mask-composite:intersect}
+.ln{color:#1f3249}.k{color:#5f95cc}.s{color:#5a96b0}.c{color:#243a52;font-style:italic}.n{color:#b08c5e}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.vg{position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(75% 70% at 50% 46%,transparent 28%,rgba(2,4,9,.45) 70%,rgba(2,4,9,.9))}
+.hint{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:8;font-size:11px;letter-spacing:.2em;color:rgba(150,200,255,.42);white-space:nowrap;pointer-events:none;opacity:0}
+#treeWrap:not(.off) .hint{animation:hf 10s ease 1s forwards}
+@keyframes hf{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+.cap{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;white-space:nowrap;pointer-events:none;font-size:clamp(15px,1.8vw,24px);letter-spacing:.3em;padding-left:.3em;color:rgba(178,216,255,.78);text-shadow:0 0 12px rgba(80,160,255,.3);opacity:0;}
+#treeWrap:not(.off) .cap{animation:in 1.8s ease 8s forwards}
+.cap b{font-weight:500;color:#eaf6ff;text-shadow:0 0 9px rgba(140,210,255,.85),0 0 26px rgba(55,135,255,.55),0 0 58px rgba(30,90,220,.38)}
+@keyframes in{to{opacity:1}}
+.term{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:10px 20px calc(13px + env(safe-area-inset-bottom,0px));pointer-events:none;font-size:11.5px;line-height:1.8;color:#5a7492;white-space:pre}
+.term .d{color:#2c3d52}.term .m{color:#8fb4d8}.term .ok{color:#66d2ff}
+.caret{display:inline-block;width:7px;height:13px;margin-left:3px;background:#4aa3ff;opacity:.85;vertical-align:-2px;animation:cb 1.1s steps(1) infinite}
+@keyframes cb{50%{opacity:0}}
+@media(max-width:1000px){.cap{bottom:calc(var(--th) + 14px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:700px){:root{--th:100px}.code{font-size:10px;opacity:.3}.term{font-size:10.5px;padding:9px 14px calc(12px + env(safe-area-inset-bottom,0px))}.cap{letter-spacing:.16em}}
+@media(max-width:700px){.term{font-size:clamp(8.4px,2.45vw,10.5px);padding-left:12px;padding-right:12px}.hint{font-size:10px;letter-spacing:.12em}}
+@media(max-width:420px){.tab+.tab{display:none}}
+@media(max-height:480px){.hint{display:none}}
+</style>
+</head>
+<body>
+
+<div id="loadingScreen"><span>Loading...</span></div>
+<div id="boot"><div id="log"></div></div>
+
+<div id="treeWrap" class="off">
+  <div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="tab">sparks.py</div><div class="tab">ring.py</div><div class="run"><b></b>running</div></div>
+  <pre class="code" id="code" aria-hidden="true"></pre>
+  <div class="term" id="term" aria-hidden="true"></div>
+  <canvas id="c"></canvas>
+  <div class="vg"></div>
+  <div class="hint">Drag to rotate · tap to replay</div>
+  <div class="cap">Merry <b>Christmas</b></div>
+</div>
+
+<script>
+/* =========================================================
+   PART 1 — CentOS 7.6 开机 / 登录流程
+   ========================================================= */
+const bootEl = document.getElementById('boot');
+const logEl  = document.getElementById('log');
+
+let cur = null;
+let rafScroll = 0;
+
+function doScroll(){
+  if(rafScroll) return;
+  rafScroll = requestAnimationFrame(()=>{
+    rafScroll = 0;
+    bootEl.scrollTop = bootEl.scrollHeight;
+  });
+}
+
+function line(text, cls){
+  const d = document.createElement('div');
+  d.className = 'l' + (cls ? ' ' + cls : '');
+  if(text) d.textContent = text;
+  logEl.appendChild(d);
+  cur = d;
+  doScroll();
+  return d;
+}
+
+function span(el, text, cls){
+  const s = document.createElement('span');
+  if(cls) s.className = cls;
+  s.textContent = text;
+  el.appendChild(s);
+  doScroll();
+  return s;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const BOOT = [
+  '[    0.000000] Initializing cgroup subsys cpuset',
+  '[    0.000000] Initializing cgroup subsys cpu',
+  '[    0.000000] Initializing cgroup subsys cpuacct',
+  '[    0.000000] Linux version 3.10.0-957.el7.x86_64 (mockbuild@kbuilder.bsys.centos.org) (gcc version 4.8.5 20150623 (Red Hat 4.8.5-36) (GCC) ) #1 SMP Thu Nov 8 23:39:32 UTC 2018',
+  '[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-3.10.0-957.el7.x86_64 root=/dev/mapper/centos-root ro crashkernel=auto rd.lvm.lv=centos/root rd.lvm.lv=centos/swap rhgb quiet LANG=en_US.UTF-8',
+  '[    0.000000] Disabled fast string operations',
+  '[    0.000000] e820: BIOS-provided physical RAM map:',
+  '[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000009fbff] usable',
+  '[    0.000000] BIOS-e820: [mem 0x000000000009fc00-0x000000000009ffff] reserved',
+  '[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x00000000bffdffff] usable',
+  '[    0.000000] BIOS-e820: [mem 0x00000000bffe0000-0x00000000bfffffff] reserved',
+  '[    0.000000] NX (Execute Disable) protection: active',
+  '[    0.000000] SMBIOS 2.8 present.',
+  '[    0.000000] DMI: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.16.2-debian-1.16.2-1 04/01/2014',
+  '[    0.000000] Hypervisor detected: KVM',
+  '[    0.000000] tsc: Detected 2800.000 MHz processor',
+  '[    0.001000] e820: update [mem 0x00000000-0x00000fff] usable ==> reserved',
+  '[    0.002000] last_pfn = 0xbffe0 max_arch_pfn = 0x400000000',
+  '[    0.015000] Memory: 8054368k/8387328k available (7340k kernel code, 896k absent, 332064k reserved, 3260k data, 1632k init)',
+  '[    0.023000] ACPI: RSDP 0x00000000000F05B0 000024 (v02 BOCHS )',
+  '[    0.024000] ACPI: XSDT 0x00000000BFFE2050 00004C (v01 BOCHS  BXPC     00000001      01000013)',
+  '[    0.025000] ACPI: FACP 0x00000000BFFDE000 000074 (v01 BOCHS  BXPC     00000001 BXPC 00000001)',
+  '[    0.026000] ACPI: DSDT 0x00000000BFFD0000 0008C5 (v01 BOCHS  BXPC     00000001 BXPC 00000001)',
+  '[    0.032000] APIC: Switch to symmetric I/O mode setup',
+  '[    0.045000] smpboot: Allowing 4 CPUs, 0 hotplug CPUs',
+  '[    0.046000] PM: Registered nosave memory: [mem 0x00000000-0x00000fff]',
+  '[    0.060000] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns',
+  '[    0.070000] Console: colour VGA+ 80x25',
+  '[    0.070000] console [tty0] enabled',
+  '[    0.080000] allocated 67108864 bytes of page_cgroup',
+  "[    0.081000] please try 'cgroup_disable=memory' option if you don't want memory cgroups",
+  '[    0.112000] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000',
+  '[    0.113000] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100',
+  '[    0.114000] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180',
+  '[    0.115000] pci 0000:00:01.2: [8086:7020] type 00 class 0x0c0300',
+  '[    0.116000] pci 0000:00:02.0: [1234:1111] type 00 class 0x030000',
+  '[    0.117000] pci 0000:00:03.0: [8086:100e] type 00 class 0x020000',
+  '[    0.125000] ahci 0000:00:01.1: version 3.0',
+  '[    0.126000] ahci 0000:00:01.1: AHCI 0001.0000 32 slots 6 ports 1.5 Gbps 0x3f impl SATA mode',
+  '[    0.127000] ahci 0000:00:01.1: flags: 64bit ncq only',
+  '[    0.128000] scsi host0: ahci',
+  '[    0.130000] ata1: SATA max UDMA/133 abar m4096@0xfebf1000 port 0xfebf1100 irq 24',
+  '[    0.131000] ata2: SATA max UDMA/133 abar m4096@0xfebf1000 port 0xfebf1180 irq 24',
+  '[    0.150000] e1000: Intel(R) PRO/1000 Network Driver - version 7.3.21-k8-NAPI',
+  '[    0.151000] e1000: Copyright (c) 1999-2006 Intel Corporation.',
+  '[    0.152000] e1000 0000:00:03.0: PCI INT A -> GSI 11 (level, low) -> IRQ 11',
+  '[    0.200000] usbcore: registered new interface driver usbfs',
+  '[    0.201000] usbcore: registered new interface driver hub',
+  '[    0.202000] usbcore: registered new device driver usb',
+  '[    0.210000] uhci_hcd 0000:00:01.2: UHCI Host Controller',
+  '[    0.211000] uhci_hcd 0000:00:01.2: new USB bus registered, assigned bus number 1',
+  '[    0.212000] uhci_hcd 0000:00:01.2: irq 10, io base 0x0000c020',
+  '[    0.300000] ata1: SATA link up 1.5 Gbps (SStatus 113 SControl 300)',
+  '[    0.301000] ata1.00: ATA-7: QEMU HARDDISK, MAXTOR 1.0, max UDMA/100',
+  '[    0.302000] ata1.00: 16777216 sectors, multi 16: LBA48 NCQ (depth 32)',
+  '[    0.303000] ata1.00: configured for UDMA/100',
+  '[    0.304000] scsi 0:0:0:0: Direct-Access     ATA      QEMU HARDDISK    1.0  PQ: 0 ANSI: 5',
+  '[    0.400000] sd 0:0:0:0: [sda] 16777216 512-byte logical blocks: (8.59 GB/8.00 GiB)',
+  '[    0.401000] sd 0:0:0:0: [sda] Write Protect is off',
+  "[    0.402000] sd 0:0:0:0: [sda] Write cache: enabled, read cache: enabled, doesn't support DPO or FUA",
+  '[    0.410000]  sda: sda1 sda2',
+  '[    0.411000] sd 0:0:0:0: [sda] Attached SCSI disk',
+  '[    0.420000] device-mapper: uevent: version 1.0.3',
+  '[    0.421000] device-mapper: ioctl: 4.37.0-ioctl (2017-10-12) initialised: dm-devel@redhat.com',
+  '[    0.500000] XFS (dm-0): Mounting V5 Filesystem',
+  '[    0.501000] XFS (dm-0): Ending clean mount',
+  '[    0.510000] Freeing unused kernel memory: 1632k freed',
+  '[    0.511000] Write protecting the kernel read-only data: 12288k',
+  '[    0.512000] Freeing unused kernel memory: 380k freed',
+  '[    0.520000] systemd[1]: systemd 219 running in system mode. (+PAM +AUDIT +SELINUX +IMA -APPARMOR +SMACK +SYSVINIT +UTMP +LIBCRYPTSETUP +GCRYPT +GNUTLS +ACL +XZ +LZ4 -SECCOMP +BLKID +ELFUTILS +KMOD +IDN)',
+  '[    0.521000] systemd[1]: Detected virtualization kvm.',
+  '[    0.522000] systemd[1]: Detected architecture x86-64.',
+  '[    0.530000] systemd[1]: Set hostname to <localhost.localdomain>.',
+  '[    0.600000] systemd[1]: Created slice system-getty.slice.',
+  '[    0.601000] systemd[1]: Created slice system-selinux-policy-load.slice.',
+  '[    0.602000] systemd[1]: Created slice system-systemd-fsck.slice.',
+  '[    0.603000] systemd[1]: Created slice User and Session Slice.',
+  '[    0.604000] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.',
+  '[    0.605000] systemd[1]: Set up automount Arbitrary Executable File Formats File System Automount Point.',
+  '[    0.606000] systemd[1]: Listening on /dev/initctl Compatibility Named Pipe.',
+  '[    0.607000] systemd[1]: Listening on Device-mapper event daemon FIFOs.',
+  '[    0.608000] systemd[1]: Listening on LVM2 metadata daemon socket.',
+  '[    0.609000] systemd[1]: Listening on LVM2 poll daemon socket.',
+  '[    0.610000] systemd[1]: Listening on Delayed Shutdown Socket.',
+  '[    0.611000] systemd[1]: Listening on udev Control Socket.',
+  '[    0.612000] systemd[1]: Listening on udev Kernel Socket.',
+  '[    0.613000] systemd[1]: Listening on Journal Socket (/dev/log).',
+  '[    0.614000] systemd[1]: Listening on Journal Socket.',
+  '[    0.620000] systemd[1]: Mounting Debug File System...',
+  '[    0.621000] systemd[1]: Mounting POSIX Message Queue File System...',
+  '[    0.622000] systemd[1]: Mounting Huge Pages File System...',
+  '[    0.623000] systemd[1]: Starting Load Kernel Modules...',
+  '[    0.624000] systemd[1]: Starting Create list of required static device nodes for the current kernel...',
+  '[    0.625000] systemd[1]: Starting LVM2 metadata daemon...',
+  '[    0.626000] systemd[1]: Starting Journal Service...',
+  '[    0.627000] systemd[1]: Starting Apply Kernel Variables...',
+  '[    0.628000] systemd[1]: Starting Setup Virtual Console...',
+  '[    0.630000] systemd[1]: Mounted Debug File System.',
+  '[    0.631000] systemd[1]: Mounted POSIX Message Queue File System.',
+  '[    0.632000] systemd[1]: Mounted Huge Pages File System.',
+  '[    0.640000] systemd[1]: Started Journal Service.',
+  '[    0.641000] systemd[1]: Starting Flush Journal to Persistent Storage...',
+  '[    0.642000] systemd[1]: Started LVM2 metadata daemon.',
+  '[    0.650000] systemd[1]: Started Apply Kernel Variables.',
+  '[    0.651000] systemd[1]: Started Create list of required static device nodes for the current kernel.',
+  '[    0.652000] systemd[1]: Started Setup Virtual Console.',
+  '[    0.660000] systemd[1]: Started Load Kernel Modules.',
+  '[    0.661000] systemd[1]: Mounting Configuration File System...',
+  '[    0.662000] systemd[1]: Mounted Configuration File System.',
+  '[    0.670000] systemd[1]: Started Flush Journal to Persistent Storage.',
+  '[    0.671000] systemd[1]: Starting Create Volatile Files and Directories...',
+  '[    0.672000] systemd[1]: Started Create Volatile Files and Directories.',
+  '[    0.680000] systemd[1]: Starting Security Auditing Service...',
+  '[    0.681000] systemd[1]: Starting Update UTMP about System Boot/Shutdown...',
+  '[    0.682000] systemd[1]: Started Update UTMP about System Boot/Shutdown.',
+  '[    0.690000] systemd[1]: Started Security Auditing Service.',
+  '[    0.691000] systemd[1]: Starting Import network configuration from initramfs...',
+  '[    0.692000] systemd[1]: Started Import network configuration from initramfs.',
+  '[    0.700000] systemd[1]: Starting Tell Plymouth To Write Out Runtime Data...',
+  '[    0.701000] systemd[1]: Started Tell Plymouth To Write Out Runtime Data.',
+  '[    0.702000] systemd[1]: Reached target System Initialization.',
+  '[    0.703000] systemd[1]: Started Daily Cleanup of Temporary Directories.',
+  '[    0.704000] systemd[1]: Reached target Timers.',
+  '[    0.705000] systemd[1]: Listening on D-Bus System Message Bus Socket.',
+  '[    0.706000] systemd[1]: Reached target Sockets.',
+  '[    0.707000] systemd[1]: Reached target Basic System.',
+  '[    0.710000] systemd[1]: Starting Login Service...',
+  '[    0.711000] systemd[1]: Starting D-Bus System Message Bus...',
+  '[    0.712000] systemd[1]: Starting Network Manager...',
+  '[    0.713000] systemd[1]: Starting firewalld - dynamic firewall daemon...',
+  '[    0.714000] systemd[1]: Starting OpenSSH server daemon...',
+  '[    0.720000] systemd[1]: Started D-Bus System Message Bus.',
+  '[    0.721000] systemd[1]: Started OpenSSH server daemon.',
+  '[    0.722000] systemd[1]: Started Login Service.',
+  '[    0.730000] systemd[1]: Started Network Manager.',
+  '[    0.731000] systemd[1]: Started firewalld - dynamic firewall daemon.',
+  '[    0.732000] systemd[1]: Reached target Network.',
+  '[    0.733000] systemd[1]: Reached target Network is Online.',
+  '[    0.740000] systemd[1]: Starting System Logging Service...',
+  '[    0.741000] systemd[1]: Started System Logging Service.',
+  '[    0.742000] systemd[1]: Reached target Multi-User System.',
+  '[    0.743000] systemd[1]: Reached target Graphical Interface.',
+  '[    0.750000] systemd[1]: Starting Update UTMP about System Runlevel Changes...',
+  '[    0.751000] systemd[1]: Started Update UTMP about System Runlevel Changes.',
+  '[    0.760000] systemd[1]: Startup finished in 1.234s (kernel) + 2.456s (initrd) + 3.678s (userspace) = 7.368s.'
+];
+
+function klog(text){
+  const d = line('');
+  const m = /^(\[\s*\d+\.\d+\]\s*)/.exec(text);
+  if(m){
+    span(d, m[1], 'ts');
+    d.appendChild(document.createTextNode(text.slice(m[1].length)));
+  }else{
+    d.appendChild(document.createTextNode(text));
+  }
+  doScroll();
+}
+
+/* ---------- 阶段 0：黑屏居中 Loading ---------- */
+async function phase0(){
+  const el = document.getElementById('loadingScreen');
+  const txt = el.querySelector('span');
+  const frames = ['Loading...', 'Loading... .', 'Loading... ..', 'Loading... ...'];
+  for(let i = 1; i < 8; i++){
+    await sleep(250);
+    txt.textContent = frames[i % 4];
+  }
+  await sleep(250);
+  el.classList.add('off');
+  setTimeout(() => el.remove(), 600);
+}
+
+/* ---------- 阶段 1~5：内核日志 → systemd → getty（约 10s） ---------- */
+async function phase1to5(){
+  const TARGET = 9000;
+  const start = performance.now();
+  const base = TARGET / BOOT.length;
+
+  for(const t of BOOT){
+    await sleep(base * (0.55 + Math.random() * 0.9));
+    klog(t);
+  }
+  const rest = TARGET - (performance.now() - start);
+  if(rest > 0) await sleep(rest);
+
+  logEl.innerHTML = '';
+  cur = null;
+  await sleep(200);
+
+  line('CentOS Linux 7 (Core)', 'issue');
+  await sleep(150);
+  line('Kernel 3.10.0-957.el7.x86_64 on an x86_64', 'issue');
+  await sleep(150);
+  line('');
+  await sleep(150);
+  line('');
+  await sleep(120);
+
+  const l = line('');
+  span(l, 'localhost login: ', 'prompt');
+}
+
+/* ---------- 阶段 6：自动登录（约 10s） ---------- */
+async function phase6(){
+  const user = 'AniyaFujie';
+  const loginLine = cur;
+
+  await sleep(900);
+  for(const ch of user){
+    span(loginLine, ch, 'user');
+    await sleep(215 + Math.random() * 90); 
+  }
+
+  await sleep(520);
+  line('');                                   
+
+  await sleep(520);
+  const pw = line('');
+  span(pw, 'Password: ', 'prompt');
+
+  await sleep(620);
+  for(let i = 0; i < 12; i++){
+    span(pw, '*', 'pw');
+    await sleep(180 + Math.random() * 70);
+  }
+
+  await sleep(420);
+  line('');                                   
+
+  await sleep(700);                           
+  line('Login Success!', 'success');          
+  await sleep(180);
+  line('');
+  await sleep(260);
+  line('Last login: Sat Nov 21 09:14:22 2026 from 192.168.1.24', 'dim');
+  await sleep(200);
+  line('Welcome to CentOS Linux 7 (Core) — AniyaFujie@localhost', 'dim');
+  await sleep(180);
+  line('');
+  await sleep(260);
+
+  const p = line('');
+  span(p, '[AniyaFujie@localhost ~]$ ', 'prompt');
+}
+
+/* ---------- 阶段 7：开发者 & 贡献者（卡 2s） ---------- */
+async function phase7(){
+  await sleep(500);
+  line('Developer AniyaFujie @2857526316', 'dev');
+  await sleep(300);
+  line('Thanks to contributor 𝓕𝓸𝓻𝓰𝓮𝓽𝓶𝓮 @2412627990', 'ctr');
+  await sleep(320);
+  line('');
+  
+  await sleep(2000); 
+}
+
+/* ---------- 阶段 8：无缝切换至圣诞树背景 ---------- */
+async function phase8(){
+  bootEl.classList.add('off');
+  const treeWrap = document.getElementById('treeWrap');
+  treeWrap.classList.remove('off');
+  document.title = 'AniyaFujie@localhost ~';
+  
+  setTimeout(() => {
+    bootEl.remove();
+    startTree();
+  }, 1100);
+}
+
+/* ---------- 主流程 ---------- */
+(async function(){
+  await phase0();
+  await phase1to5();
+  await phase6();
+  await phase7();
+  await phase8();
+})();
+
+
+/* =========================================================
+   PART 2 — 蓝色光粒圣诞树
+   ========================================================= */
+function startTree(){
+(()=>{
+const SRC=`import math, random
+from engine import Canvas, Spark
+
+LEVELS = 16                 # 层数
+SPARKS = ${innerWidth<720?2160:3960}               # 光点总数
+HUE    = (198, 222)         # 冰蓝
+
+class Tree:
+    # 光点从星盘旋转升起，逐层收拢成树
+    def __init__(self):
+        self.sparks = [Spark(hue=random.randint(*HUE)) for _ in range(SPARKS)]
+
+    def radius(self, h):
+        tier = (h * 6) % 1                 # 6 层枝叶
+        return (1 - h) ** 0.9 * (0.68 + 0.32 * (1 - tier))
+
+    def gather(self, t):
+        for p in self.sparks:
+            e = ease_in_out(clamp((t - p.delay) / p.dur))
+            p.angle  = p.a0 + (1 - e) * p.swirl
+            p.radius = lerp(p.r0, p.r1, e)
+
+    def twinkle(self, t):
+        for p in self.sparks:
+            p.alpha = 0.62 + 0.38 * math.sin(t * p.speed + p.phase)
+
+    def star(self, t):
+        rise = ease_in_out(clamp((t - 4.2) / 1.8))
+        self.top.size  = lerp(0.4, 1.0, rise) * 28
+        self.top.angle = t * 0.25
+
+    def orbit(self, t):
+        for b in self.ring:                # 树底光环
+            b.angle  += 0.3 * dt
+            b.radius  = lerp(b.r0, b.r1, ease_in_out(clamp(t / 6)))
+
+
+def clamp(v, lo=0.0, hi=1.0):
+    return max(lo, min(hi, v))
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
+if __name__ == "__main__":
+    tree = Tree()
+    while canvas.running:
+        tree.gather(clock())
+        canvas.twinkle(clock())
+        canvas.glow("#4fa8ff")`;
+
+document.getElementById('code').innerHTML = SRC
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/(#.*)|("[^"]*")|\b(import|from|class|def|for|in|if|while|return)\b|(\b\d[\d.]*)/g,
+    (m,c,s,k)=>`<span class="${c?'c':s?'s':k?'k':'n'}">${m}</span>`)
+  .split('\n').map((l,i)=>`<span class="ln">${String(i+1).padStart(2)}</span>   ${l}`).join('\n');
+
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),TAU=Math.PI*2,rnd=Math.random;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+let cp=Math.cos(.64),sp=Math.sin(.64);
+let W,H,DPR,cx,cy,Rt,Ht,F,Z0,P=[],O=[],S=[],D=[];
+const BL=document.createElement('canvas'),bx=BL.getContext('2d');
+let yaw=0,vel=0,down=false,lx=0,mv=0,last=performance.now();
+
+let t = 0; 
+let treeStarted = false;let T=0,FT=[],SP=[],lastX=0,am=0,PH=0,stp=0,dir=1,dsm=1,pose=0,wst='idle',wt=0,tgt=0,wv=0,dX=0;const BT=5.7; 
+let t0=Date.now(),END=8,lastH='';
+
+const term=document.getElementById('term');
+
+function sprite(n,fn){const c=document.createElement('canvas');c.width=c.height=n;fn(c.getContext('2d'),n/2);return c}
+const COLS=[[27,79,208],[47,123,240],[72,168,255],[127,212,255],[185,230,255],[234,248,255]];
+const SPR=COLS.map(([r,g,b])=>sprite(32,(q,h)=>{const m=v=>Math.round(v+(255-v)*.6),gr=q.createRadialGradient(h,h,0,h,h,h);gr.addColorStop(0,`rgb(${m(r)},${m(g)},${m(b)})`);gr.addColorStop(.28,`rgba(${r},${g},${b},.8)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);q.fillStyle=gr;q.fillRect(0,0,32,32)}));
+const MIST=sprite(128,(q,h)=>{const gr=q.createRadialGradient(h,h,0,h,h,h);gr.addColorStop(0,'rgba(50,130,245,.20)');gr.addColorStop(.5,'rgba(24,78,190,.08)');gr.addColorStop(1,'rgba(10,30,110,0)');q.fillStyle=gr;q.fillRect(0,0,128,128)});
+const STAR=sprite(192,(q,h)=>{q.translate(h,h);const gr=q.createRadialGradient(0,0,0,0,0,h*.5);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(190,235,255,.6)');gr.addColorStop(1,'rgba(60,150,255,0)');q.fillStyle=gr;q.beginPath();q.arc(0,0,h*.5,0,TAU);q.fill();
+for(let k=0;k<8;k++){q.save();q.rotate(k*Math.PI/4);const L=k%2?h*.55:h*.98,lg=q.createLinearGradient(0,0,0,-L);lg.addColorStop(0,'rgba(235,250,255,.95)');lg.addColorStop(1,'rgba(80,170,255,0)');q.fillStyle=lg;q.beginPath();q.moveTo(-h*.03,0);q.lineTo(0,-L);q.lineTo(h*.03,0);q.fill();q.restore()}});
+
+const tier=h=>Math.pow(1-h,.9)*(.68+.32*(1-(h*6)%1));
+const pj=(x,y,z)=>{const y2=y*cp+z*sp,z2=z*cp-y*sp,s=Z0/(Z0+z2);return[cx+x*s,cy-y2*s,s,z2]};
+
+function build(){
+  P=[];O=[];S=[];D=[];
+  const n=W<720?1900:3700;
+  for(let i=0;i<n;i++){
+    const gar=i%5===0,h=gar?rnd():1-Math.sqrt(rnd()*.97),k=(i/5|0)%3;
+    P.push({
+      a:gar?h*7.5*TAU+k*TAU/3+(rnd()-.5)*.1:rnd()*TAU,
+      r1:tier(h)*Rt*(gar?1.03:(rnd()<.8?.84+rnd()*.16:rnd()*.84)),
+      y1:(h-.5)*Ht+(rnd()-.5)*5,
+      r0:Rt*(1.5+rnd()*2.4),y0:(rnd()-.5)*Ht*.22-Ht*.08,sw:3.6+rnd()*2.2,
+      d:.2+h*2.6+rnd()*.9,u:2.2+rnd()*1.3,
+      ci:gar?3+(rnd()*3|0):Math.min(5,(rnd()*.62+h*.38)*6|0),
+      sz:gar?8+rnd()*5:4.5+rnd()*5,ph:rnd()*TAU,ts:1+rnd()*3});
+  }
+  for(let i=0;i<260;i++)P.push({a:rnd()*TAU,r1:Rt*(1.2+rnd()*.14),y1:-Ht/2-4+(rnd()-.5)*5,r0:Rt*(2.6+rnd()*1.4),y0:(rnd()-.5)*Ht*.1,sw:4+rnd()*2,d:3.6+rnd()*1.4,u:2+rnd(),ci:3+(rnd()*3|0),sz:5+rnd()*4,ph:rnd()*TAU,ts:1+rnd()*3});
+  for(let i=0;i<34;i++){const h=.07+rnd()*.82;O.push({h,a:rnd()*TAU,ph:rnd()*TAU,ts:.8+rnd()*1.4,ci:2+(rnd()*4|0),d:3.8+h*.9})}
+  for(let i=0;i<140;i++)S.push({x:rnd()*W,y:rnd()*H,vy:8+rnd()*22,s:2+rnd()*4,ph:rnd()*TAU});
+  END=P.reduce((m,p)=>Math.max(m,p.d+p.u),0);
+}
+
+function resize(){
+  DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*DPR|0;cv.height=H*DPR|0;BL.width=Math.max(2,W/6|0);BL.height=Math.max(2,H/6|0);
+  Ht=Math.min(H*(W<720?.5:.66),640);Rt=Ht*.34;cx=W/2;cy=H*.47;F=clamp(Ht/600,.55,1.15);Z0=Rt*6;
+  build();
+}
+
+// 终端打字机：一开始还没加载时执行此函数
+function termInit(){
+  term.innerHTML = `<span class="d">[AniyaFujie@localhost ~]$</span> <span class="m" id="typeCmd"></span><span class="caret" id="termCaret"></span>`;
+  
+  setTimeout(async () => {
+    const cmdEl = document.getElementById('typeCmd');
+    const cmd = 'python3 tree.py';
+    
+    // 逐字敲击
+    for(let i = 0; i < cmd.length; i++){
+      cmdEl.textContent += cmd[i];
+      await new Promise(r => setTimeout(r, 80));
+    }
+    
+    // 敲完后停顿等待
+    await new Promise(r => setTimeout(r, 650));
+    
+    // 敲回车：定格当前内容，光标另起一行
+    term.innerHTML = `<span class="d">[AniyaFujie@localhost ~]$</span> <span class="m">python3 tree.py</span>\n<span class="caret"></span>`;
+    
+    // 回车后的系统处理延迟（等待大概0.8秒才开始输出日志和渲染）
+    await new Promise(r => setTimeout(r, 800));
+    
+    // 正式开始
+    treeStarted = true;
+    t = 0;
+    t0 = Date.now();
+    lastH = ''; 
+    termUpdate();
+  }, 700);
+}
+
+function termUpdate(){
+  if (!treeStarted) return;
+
+  let n=0;for(const p of P)if(t>=p.d+p.u)n++;
+  const pct=P.length?(n*100/P.length|0):0,k=pct/10|0,fin=t>=END,cmd='python3 tree.py',
+    ts=s=>{const d=new Date(t0+s*1000),z=v=>('0'+v).slice(-2);return`<span class="d">[${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}]</span> `},
+    L=[`<span class="d">[AniyaFujie@localhost ~]$</span> <span class="m">${cmd}</span>`];
+    
+  if(t>0.8)L.push(ts(0.8)+`Loading ${P.length} sparks · hue 198°–222°`);
+  if(t>1.5)L.push(ts(1.5)+`disc()   → disc formed <span class="ok">✦</span>`);
+  if(t>2.2)L.push(ts(2.2)+`gather() → rising layer by layer <span class="ok">${'▰'.repeat(k)+'▱'.repeat(10-k)}</span> ${pct}%${fin?' <span class="ok">✓</span>':''}`);
+  if(t>4.3)L.push(ts(4.3)+`star()   → lighting the top star <span class="ok">✦</span>`);
+  if(fin)L.push(ts(END)+`<span class="ok">✓ done in ${END.toFixed(1)}s</span>`);
+  
+  // 如果刚刚敲完回车，光标显示在第二行
+  if (L.length === 1) {
+      L.push('<span class="caret"></span>');
+  } else {
+      L[L.length-1]+='<span class="caret"></span>';
+  }
+
+  const h=L.join('\n');
+  if(h!==lastH){ term.innerHTML=h; lastH=h; }
+}
+
+/* ===== luminous white deer: soft glowing silhouette (no outline), IK legs, lyre antlers ===== */
+const DC=document.createElement('canvas'),dc=DC.getContext('2d');DC.width=400;DC.height=440;
+const RING=sprite(128,(q,h)=>{const gr=q.createRadialGradient(h,h,0,h,h,h);gr.addColorStop(0,'rgba(190,225,255,0)');gr.addColorStop(.55,'rgba(190,225,255,0)');gr.addColorStop(.78,'rgba(225,242,255,.5)');gr.addColorStop(.9,'rgba(150,205,255,.16)');gr.addColorStop(1,'rgba(120,190,255,0)');q.fillStyle=gr;q.fillRect(0,0,128,128)});
+function deer(X,Y,k,fl,p,ph,am,al){
+  const c=dc,sx=26,sy=-64,na=p>=0?lerp(-1.15,.9,p):lerp(-1.15,-1.5,-p),ha=p>=0?lerp(-.1,1.25,p):lerp(-.1,-.8,-p),
+    cs=Math.cos(na),sn=Math.sin(na),nx=sx+50*cs,ny=sy+50*sn,
+    ex=nx+sn*6.5,ey=ny-cs*6.5,fx=nx-sn*6.5,fy=ny+cs*6.5,cH=Math.cos(ha),sH=Math.sin(ha),bob=Math.abs(Math.sin(ph))*1.5*am;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,400,440);c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  c.setTransform(2,0,0,2,140,420);c.fillStyle=c.strokeStyle='#fff';c.lineCap=c.lineJoin='round';
+  const ik=(hx,hy,fx,fy,L1,L2,s)=>{const dx=fx-hx,dy=fy-hy,d=Math.min(Math.hypot(dx,dy),L1+L2-.5),th=Math.atan2(dy,dx),a=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1));return[hx+L1*Math.cos(th+s*a),hy+L1*Math.sin(th+s*a)]},
+    lb=(a,b,r1,r2)=>{for(let i=0;i<=6;i++){const t=i/6,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,r=r1+(r2-r1)*t;c.moveTo(x+r,y);c.arc(x,y,r,0,TAU)}},
+    gt=u=>{u=(u%1+1)%1;if(u<.6)return[1-u/.3,0];const s=(u-.6)/.4;return[-1+2*s*s*(3-2*s),Math.sin(Math.PI*s)]};
+  for(const far of[1,0]){c.globalAlpha=far?0.55:1;c.beginPath();      // far legs dimmer, near legs solid
+    for(let n=far;n<4;n+=2){
+      const hind=n>1,h=[24,17,-29,-22][n],[gx,gl]=gt((ph+[0,Math.PI,Math.PI,0][n])/TAU),w=gx*14*am,l=gl*11*am,x=h+w;
+      if(hind){const K=[x+1,-l-22],S=ik(h,-52,K[0],K[1],19,20,-1);lb([h,-52],S,9,6);lb(S,K,6,4);lb(K,[x,-l],3.8,2.8)}   // haunch -> stifle -> hock -> cannon
+      else{const K=ik(h,-50,x,-l,26,26,-1);lb([h,-50],K,6.5,3.8);lb(K,[x,-l],3.8,2.6)}
+      c.moveTo(x+3,-l);c.arc(x,-l,3,0,TAU)}
+    c.fill()}
+  c.globalAlpha=1;
+  c.translate(0,-bob);c.beginPath();c.ellipse(-27,-53,14,17,-.35,0,TAU);c.fill();
+  c.beginPath();c.moveTo(26,-72);c.bezierCurveTo(8,-76,-22,-74,-38,-66);c.bezierCurveTo(-46,-62,-46,-50,-40,-44);c.bezierCurveTo(-28,-40,-6,-42,8,-42);c.bezierCurveTo(22,-40,32,-46,33,-56);c.bezierCurveTo(34,-62,31,-68,26,-72);c.fill();
+  c.beginPath();c.moveTo(-39,-65);c.quadraticCurveTo(-47,-67,-45,-75);c.quadraticCurveTo(-42,-70,-37,-69);c.fill();
+  c.beginPath();c.moveTo(18,-74);c.quadraticCurveTo((18+ex)/2+sn*8,(-74+ey)/2-cs*8,ex,ey);c.lineTo(fx,fy);c.quadraticCurveTo((34+fx)/2-sn*6,(-50+fy)/2+cs*6,34,-50);c.closePath();c.fill();
+  c.save();c.translate(nx,ny);c.rotate(ha);
+  c.beginPath();c.moveTo(-4,-7);c.bezierCurveTo(8,-9,20,-7,28,0);c.bezierCurveTo(30,3,27,6,22,6);c.bezierCurveTo(12,9,2,9,-4,5.5);c.closePath();c.fill();
+  c.beginPath();c.moveTo(0,-6);c.quadraticCurveTo(-9,-14,-18,-13);c.quadraticCurveTo(-8,-6,1,-3);c.fill();
+  for(const[o,a2,wd]of[[7,.5,1.8],[0,1,2.4]]){
+    c.save();c.translate(o,o/2);c.globalAlpha=a2;c.lineWidth=wd;c.beginPath();
+    c.moveTo(2,-6);c.bezierCurveTo(-3,-16,-2,-30,-10,-42);c.bezierCurveTo(-15,-50,-14,-58,-22,-66);
+    c.moveTo(-1,-14);c.bezierCurveTo(3,-20,9,-24,14,-34);
+    c.moveTo(-5,-28);c.bezierCurveTo(0,-34,2,-44,0,-54);
+    c.moveTo(-9,-40);c.bezierCurveTo(-16,-42,-24,-40,-30,-48);
+    c.moveTo(-13,-52);c.bezierCurveTo(-8,-58,-8,-66,-12,-74);
+    c.moveTo(-17,-60);c.bezierCurveTo(-22,-64,-28,-62,-33,-68);
+    c.moveTo(-20,-64);c.bezierCurveTo(-18,-72,-20,-80,-26,-86);
+    c.stroke();c.restore()}
+  c.restore();
+  c.setTransform(2,0,0,2,140,420);c.globalCompositeOperation='destination-out';      // hooves dissolve into light
+  const g=c.createLinearGradient(0,-48,0,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.75)');c.fillStyle=g;c.fillRect(-70,-48,200,60);
+  const m=ctx,bl=(W<720?.65:1)*DPR*k;
+  m.save();m.translate(X,Y);m.scale(fl*k,k);
+  m.globalAlpha=al*.14;m.drawImage(SPR[5],-80,-140,160,150);
+  m.shadowColor='#b4d8ff';
+  m.shadowBlur=40*bl;m.globalAlpha=al*.2;m.drawImage(DC,-70,-210,200,220);
+  m.shadowBlur=14*bl;m.globalAlpha=al*.25;m.drawImage(DC,-70,-210,200,220);
+  m.shadowBlur=0;m.globalAlpha=al*.5;m.drawImage(DC,-70,-210,200,220);
+  m.restore();
+  return[X+fl*k*(nx-12*cH+44*sH),Y+k*(ny-12*sH-44*cH-bob)]}
+
+function scene(dt){
+  const bp=pj(0,-Ht/2,-Rt*.85),k=clamp(Ht/430*bp[2],.6,1.5),Y=bp[1],tx=cx-(W<720?0:Rt*.55),xt=tx-65*k,
+    bk=Math.max(0,Math.min(Rt*.8,xt-60*k)),WS=BT+END+.6;
+  let X,p;
+  if(T<9){            // scripted: walk in -> bow to touch the ground -> step back
+    X=lerp(-80*k,xt,Math.sin(clamp(T/4.6,0,1)*Math.PI/2))-ease(clamp((T-6.4)/2.6,0,1))*bk;
+    p=pose=ease(clamp((T-4.6)/1,0,1))-ease(clamp((T-6.2)/1.3,0,1));dir=dsm=1;dX=X;wst='idle';wt=0;
+  }else{              // free roaming once the tree is complete
+    let pp=0,tv=0;wt-=dt;
+    if(T<WS)pp=-.7;
+    else if(wst=='walk'){pp=-.3;const d=tgt-dX;tv=Math.sign(d)*Math.min(42*k,Math.abs(d)*1.5);if(Math.abs(d)<4*k){wst='idle';wt=1+rnd()*2}}
+    else if(wst=='graze')pp=wt>.9?1:0;
+    else if(wst=='look')pp=-1;
+    if(T>=WS&&wt<=0&&wst!='walk'){
+      if(wst!='idle'){wst='idle';wt=1+rnd()*1.8}
+      else{const r=rnd();
+        if(r<.55){tgt=clamp(W*(.12+rnd()*.76),52*k,W-52*k);if(Math.abs(tgt-dX)<90*k)tgt=clamp(dX+(dX>W/2?-1:1)*140*k,52*k,W-52*k);dir=tgt>dX?1:-1;wst='walk'}
+        else if(r<.8){wst='graze';wt=3.4}else{wst='look';wt=3.6}}}
+    wv+=(tv-wv)*Math.min(1,dt*3);dX=clamp(dX+wv*dt,50*k,W-50*k);X=dX;
+    pose+=(pp-pose)*Math.min(1,dt*2.2);p=pose;dsm+=(dir-dsm)*Math.min(1,dt*9);
+  }
+  PH+=clamp((X-lastX)*dir/(7.4*k),-10*dt,10*dt);
+  const v=(X-lastX)/Math.max(dt,.001),sn=Math.floor(PH/Math.PI);
+  lastX=X;am+=(clamp(Math.abs(v)/(40*k),0,1)-am)*.15;
+  if(sn!==stp){stp=sn;if(am>.3)FT.push({x:X+(rnd()<.5?24:-26)*k*dir,y:Y+(rnd()-.5)*5*k,l:0})}
+  for(let i=FT.length-1;i>=0;i--){const f=FT[i];f.l+=dt;if(f.l>3){FT.splice(i,1);continue}
+    const z=16*k;ctx.globalAlpha=.8*(1-f.l/3);ctx.drawImage(SPR[3],f.x-z,f.y-z*.5,z*2,z)}
+  const a=deer(X,Y,k,dsm,p,PH,am,Math.min(1,T/.8));
+  if(rnd()<dt*18*clamp((T-3)/3,0,1))SP.push({x:a[0]+(rnd()-.5)*44*k,y:a[1]+(rnd()-.5)*50*k,vx:(rnd()-.5)*12,vy:-8-rnd()*16,l:0,m:1.5+rnd()*1.5,s:(1.6+rnd()*2.6)*k});
+  if(rnd()<dt*30*clamp((T-3)/3,0,1)){const u=rnd(),w_=dsm*k;SP.push({x:X+w_*(-34+u*64),y:Y-k*(44+rnd()*30),vx:(rnd()-.5)*12-dir*6,vy:-3-rnd()*10,l:0,m:1.3+rnd()*1.4,s:(1.2+rnd()*2)*k})}
+  if(wst=='graze'&&pose>.9&&rnd()<dt*14)SP.push({x:X+dsm*65*k+(rnd()-.5)*18*k,y:Y-2*k,vx:(rnd()-.5)*16,vy:-12-rnd()*20,l:0,m:1.2,s:2.4*k});
+  for(let i=SP.length-1;i>=0;i--){const q=SP[i];q.l+=dt;if(q.l>q.m){SP.splice(i,1);continue}
+    q.x+=q.vx*dt;q.y+=q.vy*dt;ctx.globalAlpha=Math.sin(Math.PI*q.l/q.m);ctx.drawImage(SPR[5],q.x-q.s*2,q.y-q.s*2,q.s*4,q.s*4)}
+  const rp=T-5.6;
+  if(rp>0&&rp<3){
+    
+    for(let i=0;i<2;i++){const q=rp-i*.5;if(q<=0||q>2.6)continue;const r=q*Rt*.9+20*k,u=1-q/2.6;ctx.globalAlpha=.55*u*u;ctx.drawImage(RING,tx-r,Y-r*sp,r*2,r*2*sp)}
+    const f=Math.max(0,1-rp/1.1),w=Rt*(.35+.5*rp);ctx.globalAlpha=.5*f;ctx.drawImage(SPR[5],tx-w,Y-w*sp,w*2,w*2*sp);ctx.globalAlpha=f;ctx.drawImage(SPR[5],tx-w*.35,Y-w*.35,w*.7,w*.7);
+    if(rp<.5)for(let n=dt*220+rnd()|0;n--;)SP.push({x:tx+(rnd()-.5)*26*k,y:Y-2*k,vx:(rnd()-.5)*90*k,vy:-(20+rnd()*70)*k,l:0,m:1.2+rnd()*1.1,s:(1.6+rnd()*2.6)*k})}
+}
+
+function frame(now){
+  const dt=Math.min((now-last)/1000||0,.05);last=now;
+  
+  T+=dt;{const pt=t;t=T-BT;if(pt<=0&&t>0)t0=Date.now()-t*1000}
+  if (treeStarted) termUpdate();
+
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+
+  // 只有开始后才渲染树的画面
+  {
+    if(!down)yaw+=(lerp(.7,.26,clamp(t/6,0,1))+vel)*dt;
+    vel*=Math.pow(.08,dt);
+
+    const pit=lerp(.64,.3,ease(clamp(t/6.5,0,1)));cp=Math.cos(pit);sp=Math.sin(pit);
+    ctx.globalCompositeOperation='lighter';
+
+    const ap=clamp(t/1.2,0,1),gt=clamp(t/.7,0,1);ctx.globalAlpha=ap;
+    for(let i=0;i<3;i++){const rr=Rt*(.85+.3*i),yy=cy+(i-1)*Ht*.27;ctx.drawImage(MIST,cx-rr,yy-rr*1.1,rr*2,rr*2.2)}
+    const g=pj(0,-Ht/2,0),gr=Rt*1.7;
+    ctx.save();ctx.translate(g[0],g[1]);ctx.scale(1,.2);ctx.globalAlpha=Math.max(ap,.35)*.9;ctx.drawImage(MIST,-gr,-gr,gr*2,gr*2);ctx.restore();
+    if(gt>0)for(let i=0;i<3;i++){ctx.beginPath();for(let x=0;x<=W;x+=W/24){const y=H*(.16+.05*i)+Math.sin(x*.004+t*.4+i*2)*H*.05+Math.sin(x*.011-t*.3+i)*H*.02;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.strokeStyle=["#2b7bff","#3fd0ff","#8a6bff"][i];ctx.globalAlpha=.09*gt;ctx.lineWidth=H*.08;ctx.lineJoin="round";ctx.stroke()}
+
+    ctx.beginPath();
+    for(const p of P){if(!gt)break;
+      const e=ease(clamp((t-p.d)/p.u,0,1)),r=lerp(p.r0,p.r1,e),a=p.a+(1-e)*p.sw+yaw,
+        x=Math.cos(a)*r,z=Math.sin(a)*r,y=lerp(p.y0,p.y1,e),
+        y2=y*cp+z*sp,z2=z*cp-y*sp,s=Z0/(Z0+z2),nd=clamp((Rt*1.2-z2)/(Rt*2.4),0,1),
+        sz=p.sz*F*s*(.65+.6*nd);
+      ctx.globalAlpha=(.28+.72*nd)*(.62+.38*Math.sin(t*p.ts+p.ph))*(.5+.5*e)*gt;
+      const X=cx+x*s,Y=cy-y2*s;
+      if(e>.02&&e<.97&&p.px!==undefined){ctx.moveTo(X-(X-p.px)*2.4,Y-(Y-p.py)*2.4);ctx.lineTo(X,Y)}
+      p.px=X;p.py=Y;
+      ctx.drawImage(SPR[p.ci],X-sz/2,Y-sz/2,sz,sz);
+    }
+
+    ctx.globalAlpha=.26;ctx.strokeStyle='#a8dcff';ctx.lineWidth=1;ctx.lineCap='round';ctx.stroke();
+
+    for(const o of O){
+      const e=clamp((t-o.d)/1.4,0,1);if(e<=0)continue;
+      const a=o.a+yaw,r=tier(o.h)*Rt*1.03,z=Math.sin(a)*r,y=(o.h-.5)*Ht,
+        y2=y*cp+z*sp,z2=z*cp-y*sp,s=Z0/(Z0+z2),nd=clamp((Rt*1.2-z2)/(Rt*2.4),0,1),
+        pu=.65+.35*Math.sin(t*o.ts*2+o.ph),sz=(15+9*pu)*F*s*(.6+.7*nd),X=cx+Math.cos(a)*r*s,Y=cy-y2*s,c=sz*.38;
+      ctx.globalAlpha=e*(.25+.75*nd)*pu;ctx.drawImage(SPR[o.ci],X-sz,Y-sz,sz*2,sz*2);
+      ctx.globalAlpha=e*(.35+.65*nd);ctx.drawImage(SPR[5],X-c,Y-c,c*2,c*2);
+      const gl=Math.pow(pu,12)*e*nd;if(gl>.02){const w=sz*2.3;ctx.globalAlpha=Math.min(1,gl*1.4);ctx.drawImage(STAR,X-w,Y-w,w*2,w*2)}
+    }
+
+    const sa=clamp((t-4.2)/1.8,0,1);
+    if(sa>0){
+      const tp=pj(0,Ht/2+Ht*.012,0),R=Math.max(18,Ht*.05)*(1+.08*Math.sin(t*2.2))*(.4+.6*ease(sa));
+      ctx.globalAlpha=.55*sa;ctx.drawImage(SPR[3],tp[0]-R*2.4,tp[1]-R*2.4,R*4.8,R*4.8);
+      ctx.save();ctx.translate(tp[0],tp[1]);ctx.scale(.07,1);ctx.globalAlpha=.32*sa;ctx.drawImage(SPR[2],-Ht*.6,-Ht*.6,Ht*1.2,Ht*1.2);ctx.restore();
+      ctx.save();ctx.translate(tp[0],tp[1]);ctx.rotate(t*.25);ctx.globalAlpha=.95*sa;ctx.drawImage(STAR,-R*1.5,-R*1.5,R*3,R*3);ctx.restore();
+      ctx.globalAlpha=sa;ctx.drawImage(SPR[5],tp[0]-R*.5,tp[1]-R*.5,R,R);
+    }
+
+    if(t>5&&D.length<90&&rnd()<dt*26){const h=rnd()*.9,a=Math.PI+rnd()*Math.PI,r=tier(h)*Rt,q=pj(Math.cos(a)*r,(h-.5)*Ht,Math.sin(a)*r);D.push({x:q[0],y:q[1],vy:12+rnd()*24,l:0,m:1.6+rnd()*1.8,s:2.5+rnd()*3})}
+    for(let i=D.length-1;i>=0;i--){const d=D[i];d.l+=dt;d.vy+=46*dt;d.y+=d.vy*dt;if(d.l>d.m){D.splice(i,1);continue}
+      const z=d.s*F*2.2;ctx.globalAlpha=.85*(1-d.l/d.m);ctx.drawImage(SPR[3],d.x-z/2,d.y-z*1.6,z,z*3.2)}
+
+    for(const f of S){
+      f.y+=f.vy*dt;f.x+=Math.sin(t*.7+f.ph)*10*dt;
+      if(f.y>H+8){f.y=-8;f.x=rnd()*W}
+      const z=f.s*F*2.4;ctx.globalAlpha=.2+.35*Math.abs(Math.sin(t*1.3+f.ph));
+      ctx.drawImage(SPR[4],f.x-z,f.y-z,z*2,z*2);
+    }
+
+    scene(dt);bx.clearRect(0,0,BL.width,BL.height);bx.imageSmoothingQuality='high';bx.drawImage(cv,0,0,BL.width,BL.height);
+    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.45;ctx.imageSmoothingQuality='high';ctx.drawImage(BL,0,0,cv.width,cv.height);
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  }
+  
+  requestAnimationFrame(frame);
+}
+
+addEventListener('pointerdown',e=>{down=true;lx=e.clientX;mv=0;vel=0});
+addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lx;lx=e.clientX;mv+=Math.abs(dx);yaw+=dx*.008;vel=dx*.24});
+addEventListener('pointerup',()=>{if(down&&mv<6){T=0;FT=[];SP=[];D=[];lastH=''}down=false});
+addEventListener('pointercancel',()=>{down=false});
+addEventListener('resize',resize);
+
+resize();
+termInit();
+requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>
