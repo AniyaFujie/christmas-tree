@@ -76,7 +76,7 @@ Everything lives in `index.html`. Handy places to tweak:
 
 ### 🙏 Credits
 
-Made by [AniyaFujie](https://github.com/AniyaFujie). Created with AI assistance (DeepSeek, Claude).
+Author: [AniyaFujie](https://github.com/AniyaFujie) ([2857526316@qq.com](mailto:2857526316@qq.com)). Contributor: 𝓕𝓸𝓻𝓰𝓮𝓽𝓶𝓮 ([2412627990@qq.com](mailto:2412627990@qq.com)). Created with AI assistance (DeepSeek, Claude).
 
 ---
 
@@ -139,4 +139,4 @@ python3 -m http.server 8000
 
 ### 🙏 致谢
 
-作者 [AniyaFujie](https://github.com/AniyaFujie)。本项目在 AI 辅助下完成（DeepSeek、Claude）。
+作者 [AniyaFujie](https://github.com/AniyaFujie)（[2857526316@qq.com](mailto:2857526316@qq.com)）；贡献者 𝓕𝓸𝓻𝓰𝓮𝓽𝓶𝓮（[2412627990@qq.com](mailto:2412627990@qq.com)）。
